@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Educativo Interativo</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #222;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  h1 {
+    color: yellow;
+  }
+  #quiz-container {
+    background: #333;
+    padding: 20px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+  }
+  #pergunta {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+  }
+  .opcao {
+    background: #444;
+    margin: 8px 0;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.3s;
+  }
+  .opcao:hover {
+    background: #555;
+  }
+  .opcao.certa {
+    background: #4CAF50;
+  }
+  .opcao.errada {
+    background: #F44336;
+  }
+  #explicacao {
+    margin-top: 10px;
+    font-style: italic;
+  }
+  #progress-bar {
+    background: #555;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    height: 20px;
+  }
+  #progress-fill {
+    background: yellow;
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s;
+  }
+  #timer {
+    font-weight: bold;
+    margin-bottom: 15px;
+  }
+  #btn-proxima {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    border: none;
+    background: yellow;
+    color: black;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  #resultado {
+    font-size: 1.3rem;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Quiz Educativo Interativo</h1>
+
+<div id="quiz-container">
+
+  <div id="progress-bar">
+    <div id="progress-fill"></div>
+  </div>
+
+  <div id="timer">Tempo: <span id="tempo-restante">15</span>s</div>
+
+  <div id="pergunta">Pergunta vai aqui</div>
+
+  <div id="opcoes">
+    <!-- Opções vão aqui -->
+  </div>
+
+  <div id="explicacao"></div>
+
+  <button id="btn-proxima" disabled>Próxima</button>
+
+  <div id="resultado"></div>
+</div>
+
+<script>
+  const perguntas = [
+    {
+      texto: "Qual é a capital do Brasil?",
+      opcoes: {
+        a: "São Paulo",
+        b: "Rio de Janeiro",
+        c: "Brasília",
+        d: "Salvador"
+      },
+      correta: "c",
+      explicacao: "Brasília é a capital federal do Brasil desde 1960."
+    },
+    {
+      texto: "Qual planeta é conhecido como “Planeta Vermelho”?",
+      opcoes: {
+        a: "Vênus",
+        b: "Marte",
+        c: "Júpiter",
+        d: "Mercúrio"
+      },
+      correta: "b",
+      explicacao: "Marte é chamado de Planeta Vermelho por causa do óxido de ferro em sua superfície."
+    },
+    {
+      texto: "Quantos continentes existem no mundo?",
+      opcoes: {
+        a: "5",
+        b: "6",
+        c: "7",
+        d: "8"
+      },
+      correta: "c",
+      explicacao: "O planeta Terra possui 7 continentes."
+    },
+    {
+      texto: "Qual é o maior órgão do corpo humano?",
+      opcoes: {
+        a: "Coração",
+        b: "Pele",
+        c: "Fígado",
+        d: "Pulmão"
+      },
+      correta: "b",
+      explicacao: "A pele é o maior órgão do corpo humano."
+    },
+    {
+      texto: "Quem escreveu “Dom Quixote”?",
+      opcoes: {
+        a: "William Shakespeare",
+        b: "José de Alencar",
+        c: "Miguel de Cervantes",
+        d: "Machado de Assis"
+      },
+      correta: "c",
+      explicacao: "Miguel de Cervantes é o autor de Dom Quixote."
+    },
+    {
+      texto: "Qual é o resultado de 9 × 8?",
+      opcoes: {
+        a: "72",
+        b: "81",
+        c: "64",
+        d: "69"
+      },
+      correta: "a",
+      explicacao: "9 vezes 8 é igual a 72."
+    },
+    {
+      texto: "Qual gás as plantas absorvem para fazer a fotossíntese?",
+      opcoes: {
+        a: "Oxigênio",
+        b: "Nitrogênio",
+        c: "Dióxido de carbono (CO₂)",
+        d: "Hélio"
+      },
+      correta: "c",
+      explicacao: "As plantas absorvem CO₂ para realizar a fotossíntese."
+    }
+  ];
+
+  let perguntasEmbaralhadas = perguntas.sort(() => Math.random() - 0.5);
+  let indiceAtual = 0;
+  let pontos = 0;
+  let tempoMax = 15;
+  let tempoRestante = tempoMax;
+  let timerInterval;
+
+  const perguntaEl = document.getElementById('pergunta');
+  const opcoesEl = document.getElementById('opcoes');
+  const explicacaoEl = document.getElementById('explicacao');
+  const btnProxima = document.getElementById('btn-proxima');
+  const resultadoEl = document.getElementById('resultado');
+  const progressFill = document.getElementById('progress-fill');
+  const tempoRestanteEl = document.getElementById('tempo-restante');
+  const timerEl = document.getElementById('timer');
+
+  function mostrarPergunta() {
+    explicacaoEl.textContent = '';
+    btnProxima.disabled = true;
+    tempoRestante = tempoMax;
+    tempoRestanteEl.textContent = tempoRestante;
+    timerEl.style.display = 'block';
+
+    const pergunta = perguntasEmbaralhadas[indiceAtual];
+    perguntaEl.textContent = pergunta.texto;
+    opcoesEl.innerHTML = '';
+
+    for (const letra in pergunta.opcoes) {
+      const opcaoTexto = pergunta.opcoes[letra];
+      const div = document.createElement('div');
+      div.classList.add('opcao');
+      div.textContent = `${letra.toUpperCase()}) ${opcaoTexto}`;
+      div.dataset.letra = letra;
+      div.addEventListener('click', selecionarOpcao);
+      opcoesEl.appendChild(div);
+    }
+
+    atualizarProgressBar();
+    iniciarTimer();
+  }
+
+  function selecionarOpcao(e) {
+    pararTimer();
+    const selecionada = e.currentTarget;
+    const letraSelecionada = selecionada.dataset.letra;
+    const pergunta = perguntasEmbaralhadas[indiceAtual];
+
+    // Bloquear outras opções
+    Array.from(opcoesEl.children).forEach(opcao => {
+      opcao.removeEventListener('click', selecionarOpcao);
+      if (opcao.dataset.letra === pergunta.correta) {
+        opcao.classList.add('certa');
+      }
+      if (opcao !== selecionada && opcao.dataset.letra !== pergunta.correta) {
+        opcao.classList.add('errada');
+      }
+    });
+
+    if (letraSelecionada === pergunta.correta) {
+      pontos++;
+      selecionada.classList.add('certa');
+      explicacaoEl.textContent = "Resposta certa! " + pergunta.explicacao;
+    } else {
+      selecionada.classList.add('errada');
+      explicacaoEl.textContent = "Resposta errada! " + pergunta.explicacao;
+    }
+
+    btnProxima.disabled = false;
+  }
+
+  function atualizarProgressBar() {
+    const progresso = ((indiceAtual) / perguntasEmbaralhadas.length) * 100;
+    progressFill.style.width = `${progresso}%`;
+  }
+
+  function iniciarTimer() {
+    timerInterval = setInterval(() => {
+      tempoRestante--;
+      tempoRestanteEl.textContent = tempoRestante;
+      if (tempoRestante <= 0) {
+        pararTimer();
+        mostrarTempoEsgotado();
+      }
+    }, 1000);
+  }
+
+  function pararTimer() {
+    clearInterval(timerInterval);
+  }
+
+  function mostrarTempoEsgotado() {
+    explicacaoEl.textContent = "Tempo esgotado! A resposta correta é: " + perguntasEmbaralhadas[indiceAtual].opcoes[perguntasEmbaralhadas[indiceAtual].correta];
+    // Marcar resposta correta
+    Array.from(opcoesEl.children).forEach(opcao => {
+      opcao.removeEventListener('click', selecionarOpcao);
+      if (opcao.dataset.letra === perguntasEmbaralhadas[indiceAtual].correta) {
+        opcao.classList.add('certa');
+      }
+      opcao.style.cursor = 'default';
+    });
+    btnProxima.disabled = false;
+  }
+
+  btnProxima.addEventListener('click', () => {
+    indiceAtual++;
+    if (indiceAtual < perguntasEmbaralhadas.length) {
+      mostrarPergunta();
+    } else {
+      mostrarResultado();
+    }
+  });
+
+  function mostrarResultado() {
+    // Salva pontuação e total no localStorage
+    localStorage.setItem('pontos', pontos);
+    localStorage.setItem('totalPerguntas', perguntasEmbaralhadas.length);
+    
+    // Redireciona para a página final
+    window.location.href = "final.html";
+  }
+
+  mostrarPergunta();
+</script>
+
+</body>
+</html>

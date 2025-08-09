@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fim do Quiz</title>
+<style>
+  body {
+    background-color: #222;
+    color: yellow;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+  }
+  p {
+    font-size: 1.5rem;
+    margin-bottom: 40px;
+  }
+  button {
+    background-color: yellow;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.5rem;
+    color: black;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 0.3s;
+  }
+  button:hover {
+    background-color: orange;
+  }
+</style>
+</head>
+<body>
+
+<h1>Parabéns!</h1>
+<p>Você concluiu o quiz.</p>
+<p id="pontuacao">Sua pontuação: -- de --</p>
+<button onclick="reiniciar()">Reiniciar Quiz</button>
+
+<script>
+  // Pega pontuação do localStorage (enviado pela página do quiz)
+  const pontos = localStorage.getItem('pontos');
+  const total = localStorage.getItem('totalPerguntas');
+  
+  const pontuacaoEl = document.getElementById('pontuacao');
+  if(pontos !== null && total !== null){
+    pontuacaoEl.textContent = `Sua pontuação: ${pontos} de ${total}`;
+  } else {
+    pontuacaoEl.textContent = "Nenhuma pontuação encontrada.";
+  }
+
+  function reiniciar(){
+    localStorage.removeItem('pontos');
+    localStorage.removeItem('totalPerguntas');
+    window.location.href = "index.html"; // volta para a página inicial
+  }
+</script>
+
+</body>
+</html>
